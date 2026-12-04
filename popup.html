@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>StealthGuard</title>
+  <style>
+    body {
+      width: 400px;
+      font-family: Tahoma, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 13px;
+      font-size: 12px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 9px;
+      margin-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand img { width: 22px; height: 22px; }
+    .title { font-weight: 700; font-size: 14px; color: #38bdf8; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .lang-btn {
+      background: #1e293b;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lang-btn:hover { background: #334155; }
+    .nav-tabs { display: flex; gap: 5px; margin-bottom: 11px; }
+    .tab-btn {
+      flex: 1;
+      padding: 7px 4px;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      background: #1e293b;
+      color: #94a3b8;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 11px;
+    }
+    .tab-btn.active { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .status-banner {
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 11px;
+      border: 1px solid #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .status-banner.safe { background: rgba(22, 163, 74, 0.14); border-color: #22c55e; }
+    .status-banner.warn { background: rgba(234, 88, 12, 0.14); border-color: #f97316; }
+    .status-banner.danger { background: rgba(220, 38, 38, 0.18); border-color: #ef4444; }
+    .score-num { font-size: 24px; font-weight: 800; line-height: 1.1; }
+    .score-num.safe { color: #4ade80; }
+    .score-num.warn { color: #fb923c; }
+    .score-num.danger { color: #f87171; }
+    .status-main { font-weight: 700; font-size: 12px; margin-top: 2px; }
+    .status-sub { font-size: 10.5px; color: #cbd5e1; margin-top: 2px; }
+    .flag-lg { width: 40px; height: 28px; border-radius: 4px; object-fit: cover; border: 1px solid #334155; }
+    .flag-sm {
+      width: 16px;
+      height: 12px;
+      border-radius: 2px;
+      object-fit: cover;
+      vertical-align: middle;
+      margin-inline-end: 5px;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .card { background: #1e293b; border-radius: 8px; padding: 9px 10px; margin-bottom: 9px; }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #334155;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px solid #0f172a;
+      gap: 8px;
+    }
+    .row:last-child { border-bottom: none; }
+    .label { color: #94a3b8; white-space: nowrap; font-size: 11px; }
+    .val {
+      font-family: monospace;
+      direction: ltr;
+      color: #e2e8f0;
+      font-size: 11px;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 235px;
+      white-space: nowrap;
+    }
+    .val-wrap {
+      font-family: monospace;
+      direction: ltr;
+      color: #e2e8f0;
+      font-size: 10.5px;
+      text-align: left;
+      word-break: break-all;
+      max-width: 235px;
+    }
+    .controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+    .sync-btn {
+      background: #334155;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 11px;
+    }
+    .sync-btn:hover { background: #475569; }
+    .btn {
+      width: 100%;
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+      background: #10b981;
+      color: #022c22;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .btn:hover { background: #059669; color: #fff; }
+    .btn-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .btn-secondary {
+      flex: 1;
+      padding: 7px;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      background: #1e293b;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-size: 11px;
+    }
+    .btn-secondary:hover { background: #334155; }
+    .audit-card {
+      background: #1e293b;
+      border-radius: 7px;
+      padding: 7px 9px;
+      margin-bottom: 6px;
+      border-inline-start: 4px solid #22c55e;
+    }
+    .audit-card.sev-ok { border-inline-start-color: #22c55e; }
+    .audit-card.sev-warn { border-inline-start-color: #f97316; }
+    .audit-card.sev-danger { border-inline-start-color: #ef4444; }
+    .audit-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+    .audit-title { font-weight: 700; font-size: 11px; color: #f1f5f9; display: flex; align-items: center; }
+    .pill { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+    .pill-ok { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .pill-warn { background: rgba(249, 115, 22, 0.22); color: #fb923c; }
+    .pill-danger { background: rgba(239, 68, 68, 0.22); color: #f87171; }
+    .audit-detail { font-family: monospace; font-size: 10px; color: #cbd5e1; direction: ltr; text-align: left; word-break: break-all; }
+    .summary-counts { display: flex; gap: 6px; margin-bottom: 9px; }
+    .count-box { flex: 1; text-align: center; padding: 5px; border-radius: 6px; background: #1e293b; font-size: 11px; font-weight: 700; }
+    #logBox {
+      display: none;
+      width: 100%;
+      height: 130px;
+      box-sizing: border-box;
+      background: #020617;
+      color: #38bdf8;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 8px;
+      font-family: monospace;
+      font-size: 10px;
+      direction: ltr;
+      text-align: left;
+      resize: vertical;
+    }
+    .footer {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #1e293b;
+      text-align: center;
+      font-family: monospace;
+      font-size: 10px;
+      color: #64748b;
+      direction: ltr;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="">
+      <span class="title">StealthGuard</span>
+    </div>
+    <div class="header-right">
+      <button id="langToggleBtn" class="lang-btn">EN</button>
+      <label><input type="checkbox" id="masterToggle" checked> <span data-i18n="enabled">فعال</span></label>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" id="tabOverviewBtn" data-i18n="tabOverview">وضعیت</button>
+    <button class="tab-btn" id="tabAuditBtn" data-i18n="tabAudit">تست نشت‌ها</button>
+    <button class="tab-btn" id="tabDetailsBtn" data-i18n="tabDetails">فینگرپرینت و جزئیات</button>
+  </div>
+
+  <!-- PAGE 1: OVERVIEW -->
+  <div id="pageOverview" class="page active">
+    <div id="statusBanner" class="status-banner safe">
+      <div>
+        <div id="scoreVal" class="score-num safe">--%</div>
+        <div id="statusMain" class="status-main" data-i18n="checking">در حال بررسی...</div>
+        <div id="statusSub" class="status-sub"></div>
+      </div>
+      <div id="flagBannerWrap"></div>
+    </div>
+
+    <div class="controls">
+      <label><input type="checkbox" id="webrtcToggle" checked> <span data-i18n="blockWebRTC">مسدودسازی نشت WebRTC</span></label>
+      <button id="syncBtn" class="sync-btn" data-i18n="syncBtn">همگام‌سازی IP</button>
+    </div>
+
+    <div class="card">
+      <div class="row"><span class="label" data-i18n="ipLabel">IP فعلی:</span><span class="val" id="ipVal">...</span></div>
+      <div class="row"><span class="label" data-i18n="dnsLabel">سرور DNS:</span><span class="val" id="dnsVal">...</span></div>
+      <div class="row"><span class="label" data-i18n="locLabel">کشور / شهر:</span><span class="val" id="locVal">...</span></div>
+      <div class="row"><span class="label" data-i18n="ispLabel">شرکت سرور (ISP):</span><span class="val" id="ispVal">...</span></div>
+      <div class="row"><span class="label" data-i18n="tzLabel">ساعت / تایم‌زون:</span><span class="val" id="tzVal">...</span></div>
+      <div class="row"><span class="label" data-i18n="langLabel">زبان هدر شبکه:</span><span class="val" id="langVal">...</span></div>
+    </div>
+
+    <button class="btn" id="goToAuditBtn" data-i18n="goToAudit">مشاهده گزارش کامل تست‌ها ←</button>
+  </div>
+
+  <!-- PAGE 2: FULL AUDIT -->
+  <div id="pageAudit" class="page">
+    <div class="summary-counts">
+      <div class="count-box" style="color:#f87171;" id="cntDanger">0 خطرناک</div>
+      <div class="count-box" style="color:#fb923c;" id="cntWarn">0 متوسط</div>
+      <div class="count-box" style="color:#4ade80;" id="cntOk">0 امن</div>
+    </div>
+
+    <button class="btn" id="runAuditBtn" data-i18n="runAudit">اجرای مجدد تمام تست‌ها</button>
+    <div id="auditList"></div>
+
+    <div class="btn-row" style="margin-top:8px;">
+      <button class="btn-secondary" id="toggleLogBtn" data-i18n="showLog">نمایش لاگ تشخیصی</button>
+      <button class="btn-secondary" id="copyLogBtn" data-i18n="copyLog">کپی لاگ کامل</button>
+    </div>
+    <textarea id="logBox" readonly></textarea>
+
+  </div>
+
+  <!-- PAGE 3: FULL DETAILS & FINGERPRINT -->
+  <div id="pageDetails" class="page">
+    <div class="card">
+      <div class="section-title" data-i18n="secLocation">موقعیت و سرور (Location &amp; Network)</div>
+      <div class="row"><span class="label" data-i18n="dCountry">کشور:</span><span class="val" id="dCountryVal">...</span></div>
+      <div class="row"><span class="label" data-i18n="dRegion">استان / شهر:</span><span class="val" id="dRegionVal">...</span></div>
+      <div class="row"><span class="label" data-i18n="dDns">سرور DNS:</span><span class="val" id="dDnsVal">...</span></div>
+      <div class="row"><span class="label" data-i18n="dIsp">سرویس‌دهنده (ISP):</span><span class="val" id="dIspVal">...</span></div>
+      <div class="row"><span class="label" data-i18n="dAsn">سیستم مستقل (ASN):</span><span class="val" id="dAsnVal">...</span></div>
+      <div class="row"><span class="label" data-i18n="dAutomation">اتوماسیون مرورگر:</span><span class="val" id="dAutoVal">...</span></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" data-i18n="secTime">ساعت و زبان (Time &amp; Language)</div>
+      <div class="row"><span class="label" data-i18n="dTz">منطقه زمانی:</span><span class="val" id="dTzVal">...</span></div>
+      <div class="row"><span class="label" data-i18n="dClock">ساعت سیستم:</span><span class="val-wrap" id="dClockVal">...</span></div>
+      <div class="row"><span class="label" data-i18n="dLocale">تقویم محلی:</span><span class="val" id="dLocaleVal">...</span></div>
+      <div class="row"><span class="label" data-i18n="dLangs">زبان‌ها:</span><span class="val" id="dLangsVal">...</span></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" data-i18n="secBrowser">فینگرپرینت مرورگر (Browser &amp; Hardware)</div>
+      <div class="row"><span class="label" data-i18n="dPlatform">پلتفرم / Client Hints:</span><span class="val" id="dPlatformVal">...</span></div>
+      <div class="row"><span class="label" data-i18n="dWebgl">کارت گرافیک (WebGL):</span><span class="val-wrap" id="dWebglVal">...</span></div>
+      <div class="row"><span class="label" data-i18n="dCanvas">اثر انگشت Canvas:</span><span class="val" id="dCanvasVal">...</span></div>
+      <div class="row"><span class="label" data-i18n="dHardware">سخت‌افزار (CPU/RAM):</span><span class="val" id="dHwVal">...</span></div>
+    </div>
+  </div>
+
+  <div class="footer">amirmohammad.jafarnezhad@gmail.com</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
